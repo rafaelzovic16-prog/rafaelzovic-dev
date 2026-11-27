@@ -1,0 +1,41 @@
+{
+  "qualyt-trend": {
+    "catalogo": {
+      "width": 2880,
+      "height": 1800,
+      "widths": [480, 960, 1440]
+    },
+    "inicio-celular": {
+      "width": 780,
+      "height": 1688,
+      "widths": [480, 780]
+    },
+    "inicio": {
+      "width": 2880,
+      "height": 1800,
+      "widths": [480, 960, 1440]
+    },
+    "produto": {
+      "width": 2880,
+      "height": 1800,
+      "widths": [480, 960, 1440]
+    }
+  },
+  "saldozen": {
+    "inicio-celular": {
+      "width": 780,
+      "height": 1688,
+      "widths": [480, 780]
+    },
+    "inicio": {
+      "width": 2880,
+      "height": 1800,
+      "widths": [480, 960, 1440]
+    },
+    "previa-do-painel": {
+      "width": 2880,
+      "height": 1800,
+      "widths": [480, 960, 1440]
+    }
+  }
+}

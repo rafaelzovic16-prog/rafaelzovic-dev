@@ -47,7 +47,11 @@ export const pt = {
     contact: "Contato",
   },
   work: {
-    readCase: "Ler estudo de caso",
+    details: "Ver detalhes",
+    detailsOf: "de",
+    visit: "Visitar site",
+    newTab: "(abre em nova aba)",
+    notPublished: "Demo não publicada",
     capture: "Captura",
     status: {
       done: "Concluído",
@@ -81,7 +85,14 @@ export const pt = {
   caseStudy: {
     label: "Estudo de caso",
     back: "Projetos",
-    pending: "Conteúdo pendente.",
+    project: "Projeto",
+    captures: "Capturas",
+    figure: "Fig.",
+    privateRepo: "Repositório privado",
+    fromPublicSite: "Capturas do site público em {date}.",
+    fromLocalRun:
+      "Capturas da aplicação executada localmente, a partir do repositório (commit {ref}), em {date}. O projeto ainda não tem endereço público.",
+    fullCase: "Estudo de caso completo",
   },
   notFound: {
     title: "Página não encontrada",

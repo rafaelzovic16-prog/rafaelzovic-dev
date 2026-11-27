@@ -1,18 +1,22 @@
-import { ArrowRight } from "lucide-react";
 import Link from "next/link";
+import { CaptureImage } from "@/components/primitives/CaptureImage";
+import { IndexLink } from "@/components/primitives/IndexLink";
 import { SectionLabel } from "@/components/primitives/SectionLabel";
 import { StatusMarker } from "@/components/primitives/StatusMarker";
 import { projects, type Project } from "@/content/projects";
-import { htmlLang, type Locale } from "@/i18n/config";
+import type { Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { projectPath, sections } from "@/i18n/routes";
+import { formatDate } from "@/lib/format";
 
 /*
  * 01 — Trabalhos selecionados (DESIGN-SPEC §9.5). Os projetos alternam as variantes A e B:
  * - A: captura 16:10 nas colunas 1–8 e texto nas 9–12, alinhado à base;
  * - B: texto nas colunas 1–4, no topo, e captura 4:3 nas 6–12, 96 px mais abaixo.
- * No mobile: captura em largura total e depois o texto. Enquanto não há captura real, uma
- * moldura Stone com o nome do projeto e "Captura — pendente" (nunca interface simulada).
+ * No mobile: captura em largura total e depois o texto. As capas são capturas reais (E18).
+ * Cada projeto tem duas ações claras (E18): "Ver detalhes" (página do projeto, com a galeria
+ * de capturas) e "Visitar site ↗" quando existe endereço público; sem endereço, o texto
+ * "Demo não publicada" (DESIGN-SPEC §10: nunca um botão desativado).
  * O índice de arquivo só existe a partir do terceiro projeto: não se aplica com dois.
  */
 export function SelectedWork({ locale }: { locale: Locale }) {
@@ -69,37 +73,33 @@ function ProjectFeature({
 }) {
   const t = getDictionary(locale);
   const layout = layouts[variant];
-  const date = new Intl.DateTimeFormat(
-    htmlLang[locale],
-    locale === "pt"
-      ? { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "UTC" }
-      : { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" },
-  ).format(new Date(project.status.date));
+  const details = projectPath(locale, project.slug);
+  const cover = project.captures[0]!;
 
   return (
-    <article className="interactive grid-editorial relative gap-y-8">
-      <div
-        className={`bg-placeholder col-span-4 flex items-end p-4 ${layout.capture}`}
+    <article
+      aria-labelledby={`projeto-${project.slug}`}
+      className="grid-editorial gap-y-8"
+    >
+      {/* A capa também leva aos detalhes; o link principal, para teclado e leitor de tela, é "Ver detalhes". */}
+      <Link
+        href={details}
+        tabIndex={-1}
+        aria-hidden="true"
+        className={`bg-placeholder col-span-4 block overflow-hidden ${layout.capture}`}
       >
-        <p
-          className="type-meta"
-          data-pending={`${t.work.capture} ${project.name}`}
-        >
-          {project.name}
-          <span className="block">
-            {t.work.capture} — {t.pending}
-          </span>
-        </p>
-      </div>
+        <CaptureImage
+          project={project.slug}
+          capture={cover}
+          locale={locale}
+          sizes="(min-width: 1024px) 60vw, 100vw"
+          className="size-full object-cover object-top"
+        />
+      </Link>
       <div className={`col-span-4 ${layout.text}`}>
         <p className="type-index">{number}</p>
-        <h3 className="type-h3 mt-4">
-          <Link
-            href={projectPath(locale, project.slug)}
-            className="stretched-link"
-          >
-            <span className="link-underline">{project.name}</span>
-          </Link>
+        <h3 id={`projeto-${project.slug}`} className="type-h3 mt-4">
+          {project.name}
         </h3>
         <p className="type-meta text-text-muted mt-2">
           {project.category[locale]}
@@ -110,21 +110,44 @@ function ProjectFeature({
         <p className="mt-6">
           <StatusMarker status={project.status.value}>
             {t.work.status[project.status.value]} · {t.work.statusDate}{" "}
-            <time dateTime={project.status.date}>{date}</time>
+            <time dateTime={project.status.date}>
+              {formatDate(locale, project.status.date)}
+            </time>
           </StatusMarker>
         </p>
         <p className="type-meta mt-2">{project.stack.join(" · ")}</p>
-        <p
-          aria-hidden="true"
-          className="type-body-sm mt-6 inline-flex items-center gap-2"
-        >
-          <span className="link-underline">{t.work.readCase}</span>
-          <ArrowRight
-            className="link-arrow arrow-right shrink-0"
-            size="0.9em"
-            strokeWidth={1.5}
-          />
-        </p>
+        <ul className="type-body-sm mt-6 flex flex-wrap gap-x-8">
+          <li>
+            <IndexLink href={details} arrow="right" className="min-h-12">
+              {t.work.details}
+              <span className="sr-only">
+                {" "}
+                {t.work.detailsOf} {project.name}
+              </span>
+            </IndexLink>
+          </li>
+          <li>
+            {project.url ? (
+              <IndexLink
+                href={project.url}
+                arrow="up-right"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="min-h-12"
+              >
+                {t.work.visit}
+                <span className="sr-only">
+                  {" "}
+                  {project.name} {t.work.newTab}
+                </span>
+              </IndexLink>
+            ) : (
+              <span className="text-text-muted flex min-h-12 items-center">
+                {t.work.notPublished}
+              </span>
+            )}
+          </li>
+        </ul>
       </div>
     </article>
   );

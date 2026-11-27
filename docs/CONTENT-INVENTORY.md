@@ -3,7 +3,7 @@
 > Tudo o que o site precisa mostrar e ainda não está disponível, ou que precisa de confirmação.
 > **Regra C2:** nada é publicado sem fonte verificável ou confirmação de Rafa. Durante o desenvolvimento, item pendente aparece como marcador "pendente"; na publicação, o comando `check:release` falha se algum item obrigatório continuar pendente.
 
-Atualizado em 2026-11-06. Revisado em 2026-11-14 (Fase 3): o que a home já usa e onde cada pendência aparece está em [`FASE-3.md`](FASE-3.md). Na home, toda pendência aparece como "<item> — pendente" com o atributo `data-pending`.
+Atualizado em 2026-11-06. Revisado em 2026-11-14 (Fase 3): o que a home já usa e onde cada pendência aparece está em [`FASE-3.md`](FASE-3.md). Na home, toda pendência aparece como "<item> — pendente" com o atributo `data-pending`. Revisado em 2026-11-27 (correção E18): endereço do Qualyt Trend e capturas reais dos dois projetos.
 
 ---
 
@@ -15,7 +15,7 @@ Atualizado em 2026-11-06. Revisado em 2026-11-14 (Fase 3): o que a home já usa 
 | Posicionamento PT/EN | Aprovado | — | — | D1/D2 em [`DECISIONS.md`](DECISIONS.md) |
 | Assinatura | Aprovada | — | — | Menos ruído. Mais intenção. |
 | Fotografia profissional | Pendente | Fase 3 (moldura "pendente" até lá) | Sim | Especificação em [`DESIGN-SPEC.md`](DESIGN-SPEC.md) §7. |
-| URL do GitHub | **Confirmada em 2026-11-06** (E4) | Fase 3 | — | Perfil `rafaelzovic16-prog` → `https://github.com/rafaelzovic16-prog`. **Em uso na home (Contato) desde a Fase 3.** |
+| URL do GitHub | **Confirmada em 2026-11-06** (E4) | Fase 3 | — | Perfil `rafaelzovic16-prog` → `https://github.com/rafaelzovic16-prog`. **Em uso na home (Contato) desde a Fase 3.** Em 2026-11-27 Rafa informou `https://github.com/rafaelzovic16`, perfil que não existe no GitHub: mantido o E4 até confirmação (F3-18). |
 | URL do LinkedIn | Pendente | Fase 3 | Sim | — |
 | E-mail profissional | Pendente | Fase 3 | Sim | — |
 | WhatsApp | **Decisão pendente:** exibir ou não | Fase 3 | Só se Rafa decidir exibir | Nenhum número fictício. |
@@ -39,8 +39,8 @@ Atualizado em 2026-11-06. Revisado em 2026-11-14 (Fase 3): o que a home já usa 
 | Fatos conhecidos | Só os informados, **não verificados** | Briefing: e-commerce com Next.js e Supabase, catálogo real, estrutura de dados e experiência de compra. Registro de Rafa (commit `b869a2c`): em desenvolvimento; comércio digital/catálogo de produtos mineiros e mercearia. |
 | Ano, estágio atual, funcionalidades e status | Pendente | Verificados no repositório ou informados por Rafa. |
 | Contexto, decisões técnicas, desafios, processo | Pendente | Base do estudo de caso. |
-| Capturas reais | Pendente | — |
-| Demonstração | Desconhecida | Só aparece se existir. Em 2026-11-06 existe um projeto `qualyt-trend` na conta Vercel de Rafa (consulta só de leitura); se há uma demonstração pública e em que estado, verificar na Fase 4. |
+| Capturas reais | **Em uso desde 2026-11-27** (E18) | 4 telas do site público: página inicial, catálogo, página de produto e página inicial no celular. Sem o aviso de boas-vindas, que mostra nome e WhatsApp de contato. |
+| Site público | **`https://qualyt-trend-mu.vercel.app`** (E18) | Informado por Rafa; confirmado como domínio de produção do projeto `qualyt-trend` na Vercel (consulta só de leitura) e respondendo 200 em 2026-11-27. Link "Visitar site ↗" na home e na página do projeto. O site mostra a marca "Quality Trend" (F3-19). |
 
 ### 3.2 SaldoZen
 
@@ -50,8 +50,8 @@ Atualizado em 2026-11-06. Revisado em 2026-11-14 (Fase 3): o que a home já usa 
 | Fatos verificados em 2026-11-05 | README, `package.json` e histórico | Fundação técnica (Fase 1) concluída. Funções de dinheiro e datas com testes (Fase 2.1) integradas à `main` em 2026-10-27. **Ainda sem login, banco de dados ou dados financeiros.** Stack em uso: Next.js, React, TypeScript, Tailwind CSS, Vitest, Playwright. Supabase **planejado, não instalado**. |
 | Documentação de processo | Disponível | `docs/ROADMAP.md`, `docs/FASE-0.md`, `docs/FASE-1.md`, `docs/FASE-2.md`, CI e PRs. Base para "Processo" e "Decisões técnicas". |
 | Ano, contexto, decisões e desafios | A redigir na Fase 4 | Rascunho a partir das fontes, revisado afirmação por afirmação por Rafa. |
-| Capturas reais | Pendente | Mostrar o que existe de fato no estágio atual. |
-| Demonstração | Não existe | "Demo não publicada". |
+| Capturas reais | **Em uso desde 2026-11-27** (E18) | 3 telas da aplicação executada localmente (commit `0736a23`): página inicial, prévia do painel (estrutura demonstrativa, sem dados) e página inicial no celular. |
+| Demonstração | **Não existe** (verificado em 2026-11-27) | README do SaldoZen e conta Vercel sem projeto dele. "Demo não publicada" na home e na página do projeto. |
 
 **Status do SaldoZen muda com o tempo:** os fatos acima são relidos na Fase 4 e de novo antes da publicação.
 
@@ -67,7 +67,7 @@ Registrado por Rafa (commit `b869a2c`): commit/PR identificável; arquivo/docume
 - [ ] E-mail profissional.
 - [ ] Decisão sobre WhatsApp.
 - [ ] Texto Sobre aprovado.
-- [ ] Inventário e capturas reais dos projetos.
+- [ ] Inventário dos projetos (Fase 4). Capturas reais em uso desde 2026-11-27 (E18); refazer antes da publicação.
 - [ ] Links de demonstração/repositórios, conforme visibilidade.
 - [ ] Domínio e configuração externa autorizados.
 - [ ] Revisão final PT/EN.

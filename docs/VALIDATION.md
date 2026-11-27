@@ -28,6 +28,8 @@ O que os testes conseguem afirmar com segurança: regras objetivas, mensuráveis
 | Acessibilidade: zero violação séria ou crítica | axe (`@axe-core/playwright`) | 3 (já usado no `/specimen` desde a Fase 2, E15, com zero violação de qualquer nível) |
 | Evidência: funcionalidade concluída tem evidência; status tem data; tecnologia usada tem projeto e consta na stack dele | Vitest | 4 |
 | Linguagem: termos de senioridade ou exagero recusados em PT e EN | Vitest (`tests/unit/linguagem.test.ts`) | 3 (implementado) |
+| Projetos: link do site só quando existe endereço público (nova aba, `noopener`), e esse endereço responde 200; sem endereço, "Demo não publicada"; "Ver detalhes" e a capa abrem a página do projeto; galeria com uma figura por captura, imagem carregada, texto alternativo e arquivo em tamanho original; layout na matriz, teclado e axe nas páginas dos projetos | Playwright (`tests/e2e/projetos.spec.ts`) | 3 (E18, implementado) |
+| Capturas: arquivos AVIF e WebP de todas as larguras, textos nos dois idiomas, origem registrada (endereço público ou commit) | Vitest (`tests/unit/conteudo.test.ts`) | 3 (E18, implementado) |
 | Nenhum link para repositório privado (C1) | Vitest | 4 |
 | Troca de idioma preserva página e seção | Playwright | 5 |
 | `canonical`, `hreflang` e Open Graph corretos por página | Playwright | 5 |
@@ -146,7 +148,7 @@ Os perfis de iPhone do Playwright já descontam as barras do Safari na maioria d
 
 ## 4. Matriz de capturas
 
-Todas as páginas, nos dois idiomas, à medida que cada fase as entrega (Fase 2: `/specimen`; Fase 3: home PT em toda a matriz e EN em 400 e 1440; estudos de caso e 404 a partir da Fase 4). Desempenho (§1.2) é medido no build de produção local (E17).
+Todas as páginas, nos dois idiomas, à medida que cada fase as entrega (Fase 2: `/specimen`; Fase 3: home PT em toda a matriz e EN em 400 e 1440, e as páginas dos projetos em 400 e 1440 desde E18; estudos de caso completos e 404 a partir da Fase 4). Desempenho (§1.2) é medido no build de produção local (E17).
 
 | Dimensão | Motor | O que verifica |
 |---|---|---|

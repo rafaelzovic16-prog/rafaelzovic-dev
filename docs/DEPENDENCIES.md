@@ -123,6 +123,8 @@ Num diretório temporário fora do repositório, com Node 24.22.1 e npm 11.19.1:
 
 `@axe-core/playwright` foi instalado na Fase 2, quando passou a ser usado na validação de acessibilidade pedida em E15 (4.14.0, reverificado). `lucide-react` foi instalado na Fase 2 (1.70.0, reverificado; ver a tabela da §3 e [`FASE-2.md`](FASE-2.md)).
 
+Ferramentas de geração das capturas dos projetos (Fase 3, E18), **sem dependência nova no site**: `scripts/capture-projects.mjs` usa o Playwright já instalado (1.63.0) e `scripts/build-images.py` usa Python com `pillow` 12.3.0 (AVIF pelo libavif 1.4.2 incluído no pacote, e WebP), fora do projeto, como as ferramentas de fontes e ícones.
+
 ### 7.5 GitHub Actions
 
 `actions/checkout`, `actions/setup-node` e `actions/upload-artifact` na versão principal v7, a mais recente de cada uma em 2026-11-06 (consulta às tags dos repositórios).

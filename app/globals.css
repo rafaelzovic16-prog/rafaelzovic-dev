@@ -417,25 +417,6 @@
     border-radius: 4px;
   }
 
-  /*
-   * §12 ProjectFeature: o bloco inteiro é clicável e recebe o foco. O link fica no título
-   * (nome acessível = nome do projeto) e se estende sobre o bloco; o contorno de foco é
-   * desenhado no bloco, não removido.
-   */
-  .stretched-link::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-  }
-  .stretched-link:focus-visible {
-    outline: none;
-  }
-  .stretched-link:focus-visible::after {
-    outline: 2px solid var(--focus);
-    outline-offset: 3px;
-    border-radius: 4px;
-  }
-
   /* §3.3 / §9.8 Links de contato: regra de 1 px que fica Sage no hover (um dos usos de Sage). */
   .contact-link {
     border-bottom: 1px solid var(--rule);
@@ -453,6 +434,9 @@
   /* Seta: direção do deslocamento de 4 px no hover. */
   .arrow-right {
     --arrow-x: 4px;
+  }
+  .arrow-left {
+    --arrow-x: -4px;
   }
   .arrow-down {
     --arrow-y: 4px;

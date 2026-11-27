@@ -1,4 +1,6 @@
+import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import capturas from "@/content/capturas.json";
 import { capabilityAreas, technologiesInUse } from "@/content/capabilities";
 import { projects } from "@/content/projects";
 import { locales } from "@/i18n/config";
@@ -64,5 +66,61 @@ describe("competências", () => {
         expect(listed.has(technology)).toBe(true);
       }
     }
+  });
+});
+
+/* Capturas reais (E18): arquivos gerados, textos nos dois idiomas e origem registrada. */
+describe("capturas dos projetos", () => {
+  const metadata = capturas as Record<
+    string,
+    Record<string, { width: number; height: number; widths: number[] }>
+  >;
+
+  it("cada projeto tem capturas, e cada captura tem os arquivos AVIF e WebP de todas as larguras", () => {
+    for (const project of projects) {
+      expect(project.captures.length).toBeGreaterThan(0);
+      for (const capture of project.captures) {
+        const meta = metadata[project.slug]?.[capture.name];
+        expect(meta, `${project.slug}/${capture.name}`).toBeDefined();
+        for (const width of meta!.widths) {
+          for (const format of ["avif", "webp"]) {
+            const file = `public/capturas/${project.slug}/${capture.name}-${width}.${format}`;
+            expect(existsSync(file), file).toBe(true);
+          }
+        }
+      }
+    }
+  });
+
+  it("legendas e textos alternativos existem nos dois idiomas", () => {
+    for (const project of projects) {
+      for (const capture of project.captures) {
+        for (const locale of locales) {
+          expect(capture.alt[locale].trim()).not.toBe("");
+          expect(capture.caption[locale].trim()).not.toBe("");
+        }
+      }
+    }
+  });
+
+  it("a origem das capturas corresponde ao projeto (site público ou execução local)", () => {
+    for (const project of projects) {
+      const { kind, date, ref } = project.capturedFrom;
+      expect(date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      if (kind === "public-site") expect(ref).toBe(project.url);
+      else {
+        // Sem endereço público: capturas da aplicação local, com o commit registrado.
+        expect(project.url).toBeUndefined();
+        expect(ref).toMatch(/^[0-9a-f]{7,40}$/);
+      }
+    }
+  });
+
+  it("endereços públicos só existem quando confirmados e usam HTTPS", () => {
+    const qualyt = projects.find((project) => project.slug === "qualyt-trend");
+    const saldozen = projects.find((project) => project.slug === "saldozen");
+    expect(qualyt?.url).toBe("https://qualyt-trend-mu.vercel.app");
+    // SaldoZen não tem endereço público (README dele; nenhum projeto na Vercel).
+    expect(saldozen?.url).toBeUndefined();
   });
 });

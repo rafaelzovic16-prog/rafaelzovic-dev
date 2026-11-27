@@ -1,6 +1,8 @@
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test, type Page } from "@playwright/test";
+import { projects } from "@/content/projects";
+import { projectPath } from "@/i18n/routes";
 import { galaxyA15Chrome } from "./devices";
 import { matrix } from "./matriz";
 
@@ -10,7 +12,8 @@ import { matrix } from "./matriz";
  *   CAPTURAS_DIR=/caminho npx playwright test capturas --project=chromium-desktop
  * Home em PT: para cada viewport da matriz, a primeira tela (densidade 2) e a página inteira,
  * sem e com a sobreposição do grid (densidade 1). Home em EN: primeira tela e página inteira
- * no mobile e no desktop. Depois, a primeira tela nos perfis medidos do Galaxy A15.
+ * no mobile e no desktop. Depois, a primeira tela nos perfis medidos do Galaxy A15. Páginas
+ * dos projetos (E18): primeira tela e página inteira em 400 × 766 e 1440 × 900, em PT.
  */
 const outputDir = process.env.CAPTURAS_DIR ?? "";
 
@@ -28,14 +31,18 @@ const a15 = [
   },
 ];
 
+const mobileAndDesktop = matrix.filter(
+  ({ width }) => width === 400 || width === 1440,
+);
 const pages = [
   { path: "/", slug: "home-pt", viewports: matrix, grid: true },
-  {
-    path: "/en",
-    slug: "home-en",
-    viewports: matrix.filter(({ width }) => width === 400 || width === 1440),
+  { path: "/en", slug: "home-en", viewports: mobileAndDesktop, grid: false },
+  ...projects.map((project) => ({
+    path: projectPath("pt", project.slug),
+    slug: `projeto-${project.slug}`,
+    viewports: mobileAndDesktop,
     grid: false,
-  },
+  })),
 ];
 
 for (const { path, slug, viewports, grid } of pages) {
@@ -108,6 +115,18 @@ async function capture(
   await page.evaluate(() => document.fonts.ready);
   await expect(page.locator("h1")).toBeVisible();
   if (before) await before(page);
+  // As capturas dos projetos carregam sob demanda (`loading="lazy"`): na página inteira, todas
+  // precisam estar carregadas antes da foto.
+  if (fullPage) {
+    await page.evaluate(() =>
+      Promise.all(
+        [...document.images].map((image) => {
+          image.loading = "eager";
+          return image.decode().catch(() => {});
+        }),
+      ),
+    );
+  }
   mkdirSync(outputDir, { recursive: true });
   await page.screenshot({
     path: join(outputDir, `${name}.jpg`),

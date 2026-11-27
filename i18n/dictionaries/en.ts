@@ -48,7 +48,11 @@ export const en: Dictionary = {
     contact: "Contact",
   },
   work: {
-    readCase: "Read case study",
+    details: "View details",
+    detailsOf: "for",
+    visit: "Visit site",
+    newTab: "(opens in a new tab)",
+    notPublished: "Demo not published",
     capture: "Screenshot",
     status: {
       done: "Completed",
@@ -82,7 +86,14 @@ export const en: Dictionary = {
   caseStudy: {
     label: "Case study",
     back: "Projects",
-    pending: "Content pending.",
+    project: "Project",
+    captures: "Screenshots",
+    figure: "Fig.",
+    privateRepo: "Private repository",
+    fromPublicSite: "Screenshots of the public site taken on {date}.",
+    fromLocalRun:
+      "Screenshots of the application run locally from its repository (commit {ref}) on {date}. The project has no public address yet.",
+    fullCase: "Full case study",
   },
   notFound: {
     title: "Page not found",

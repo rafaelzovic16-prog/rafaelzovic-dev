@@ -57,11 +57,23 @@ Catálogo do sistema visual e diagnóstico de viewport. Existe só no servidor d
 
 ### Capturas
 
-Para gerar as capturas da home na matriz de validação (depois de `npm run build`):
+Para gerar as capturas da home na matriz de validação e das páginas dos projetos (depois de `npm run build`):
 
 ```bash
 CAPTURAS_DIR=/caminho/da/pasta npx playwright test capturas --project=chromium-desktop
 ```
+
+### Capturas dos projetos
+
+As imagens dos projetos são capturas reais (decisão E18), versionadas em `public/capturas/`. Para atualizá-las:
+
+```bash
+# SaldoZen não tem endereço público: rode-o localmente e informe o endereço.
+SALDOZEN_URL=http://localhost:3200 node scripts/capture-projects.mjs   # originais em assets/capturas/ (fora do Git)
+python3 scripts/build-images.py                                        # AVIF/WebP em public/capturas/ e content/capturas.json
+```
+
+Depois, conferir cada imagem e atualizar a data e a origem em `content/projects.ts`.
 
 ### Ícones
 

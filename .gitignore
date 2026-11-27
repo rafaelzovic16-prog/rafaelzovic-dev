@@ -37,3 +37,6 @@ Thumbs.db
 # Claude Code — configurações locais e pessoais
 .claude/settings.local.json
 CLAUDE.local.md
+
+# Originais das capturas dos projetos (scripts/capture-projects.mjs); as versões otimizadas ficam em public/capturas/.
+assets/capturas/

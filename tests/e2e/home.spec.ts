@@ -191,6 +191,21 @@ for (const home of homes) {
       "SaldoZen",
     ]);
     await expect(page.locator("main article time[datetime]")).toHaveCount(2);
+    // Projetos (E18): Qualyt Trend com o site real; SaldoZen sem endereço público.
+    const site = page.locator(
+      'main article a[href="https://qualyt-trend-mu.vercel.app"]',
+    );
+    await expect(site).toHaveCount(1);
+    await expect(site).toHaveAttribute("target", "_blank");
+    await expect(site).toHaveAttribute("rel", /noopener/);
+    await expect(page.locator("main article").nth(1)).toContainText(
+      home.path === "/" ? "Demo não publicada" : "Demo not published",
+    );
+    await expect(
+      page.locator(
+        'main article a[href^="http"]:not([href="https://qualyt-trend-mu.vercel.app"])',
+      ),
+    ).toHaveCount(0);
     // Contatos: só o GitHub aprovado (E4); nenhum endereço inventado.
     await expect(
       page.locator('a[href="https://github.com/rafaelzovic16-prog"]'),
@@ -202,9 +217,9 @@ for (const home of homes) {
     ).toHaveCount(0);
     // Conteúdo pendente marcado, nunca texto provisório.
     const pending = page.locator("[data-pending]");
-    // Foto, 2 capturas, abertura e texto do Sobre, 3 afirmações, 6 áreas, "Em estudo",
-    // LinkedIn, e-mail e WhatsApp (FASE-3.md).
-    await expect(pending).toHaveCount(18);
+    // Foto, abertura e texto do Sobre, 3 afirmações, 6 áreas, "Em estudo", LinkedIn, e-mail e
+    // WhatsApp (FASE-3.md). As capturas dos projetos são reais desde a correção E18.
+    await expect(pending).toHaveCount(16);
     for (const text of await pending.allTextContents()) {
       expect(text).toContain(home.pending);
     }
@@ -257,8 +272,7 @@ for (const home of homes) {
 
 /*
  * Alvos de toque no mobile (§5; VALIDATION §1.1; S7): todo controle exibido tem 48 px de
- * altura ou mais; linhas-índice do hero e links de contato, 56 px ou mais. No bloco do
- * projeto, o alvo é o bloco inteiro (o link do título cobre o bloco).
+ * altura ou mais; linhas-índice do hero e links de contato, 56 px ou mais.
  */
 for (const home of homes) {
   for (const viewport of matrix.filter(({ width }) => width < 768)) {
@@ -272,11 +286,10 @@ for (const home of homes) {
         for (const element of document.querySelectorAll(
           "a[href], button, summary",
         )) {
-          const target = element.classList.contains("stretched-link")
-            ? (element.closest("article") ?? element)
-            : element;
-          const rect = target.getBoundingClientRect();
-          // Ocultos (menu fechado) e visualmente ocultos ("Pular para o conteúdo") não contam.
+          const rect = element.getBoundingClientRect();
+          // Ocultos (menu fechado), visualmente ocultos ("Pular para o conteúdo") e a capa do
+          // projeto, que repete o link "Ver detalhes" e sai da ordem do teclado, não contam.
+          if (element.getAttribute("tabindex") === "-1") continue;
           if (rect.width <= 1 || rect.height <= 1) continue;
           const isRow =
             element.matches('main a[href*="#"]') ||
@@ -305,7 +318,7 @@ for (const home of homes) {
     await expect(page.locator("h1")).toHaveCount(1);
     await expect(page.locator("main section h2")).toHaveCount(4);
     await expect(page.locator("main article h3")).toHaveCount(2);
-    await expect(page.locator("[data-pending]")).toHaveCount(18);
+    await expect(page.locator("[data-pending]")).toHaveCount(16);
     await expect(page.locator("footer nav a")).toHaveCount(4);
     await expect(
       page.locator('a[href="https://github.com/rafaelzovic16-prog"]'),
@@ -389,7 +402,9 @@ for (const viewport of [
     await page.keyboard.press("Shift+Tab");
 
     const total = await page
-      .locator("a[href]:visible, button:visible, summary:visible")
+      .locator(
+        'a[href]:visible:not([tabindex="-1"]), button:visible, summary:visible',
+      )
       .count();
     const visited = await walkFocus(page, total);
     for (const focus of visited) {

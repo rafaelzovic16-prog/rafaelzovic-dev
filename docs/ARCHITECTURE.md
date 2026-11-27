@@ -48,7 +48,7 @@ rafaelzovic-dev/
 ├── components/
 │   ├── layout/        RootDocument · SiteHeader · Nav · MobileMenu · LanguageSwitch · Footer · SkipLink · Folio
 │   ├── primitives/    Surface · SectionLabel · IndexLink · ButtonLink · StatusMarker · PhotoFrame
-│   │                  (Fase 2) · Figure · MetaTable (Fase 4)
+│   │                  (Fase 2) · Pending · CaptureImage (Fase 3) · Figure · MetaTable (Fase 4)
 │   ├── home/          Hero · SelectedWork (com ProjectFeature) · About · Capabilities · Contact
 │   │                  (Fase 3; ProjectIndex só a partir do terceiro projeto)
 │   ├── case-study/    CaseHeader · CaseToc · MarginNote · ArchitectureDiagram · NextProject
@@ -57,6 +57,9 @@ rafaelzovic-dev/
 ├── content/
 │   ├── site.ts                    identidade, domínio, links (null até serem fornecidos)
 │   ├── capabilities.ts            áreas do briefing e registro técnico derivado das stacks (Fase 3)
+│   ├── projects.ts                projetos: categoria, resumo, status datado, stack, endereço público
+│   │                              (só se existir), capturas e origem delas (Fase 3, E18)
+│   ├── capturas.json              dimensões e larguras de cada captura, gerado por build-images.py
 │   └── projects/
 │       ├── index.ts               ordem: qualyt-trend, saldozen
 │       ├── qualyt-trend/  facts.ts · pt.ts · en.ts · images/
@@ -66,14 +69,19 @@ rafaelzovic-dev/
 │   ├── routes.ts                  mapa de páginas e âncoras PT ↔ EN
 │   └── dictionaries/  pt.ts · en.ts
 ├── lib/
+│   ├── format.ts                  datas no formato de cada idioma (Fase 3)
 │   ├── types.ts
 │   ├── content.ts
 │   ├── metadata.ts
 │   └── fonts.ts
 ├── assets/fonts/                  fontes WOFF2 versionadas + licenças OFL (T2.1)
 ├── assets/photo/                  foto mestre já tratada (D4) — quando Rafa entregar a foto
+├── assets/capturas/               originais PNG das capturas dos projetos (fora do Git; E18)
+├── public/capturas/               capturas otimizadas, AVIF e WebP por largura (E17, E18)
 ├── scripts/build-fonts.sh         gera assets/fonts/ a partir de google/fonts
 ├── scripts/build-icons.py         gera app/icon.svg, app/favicon.ico e app/apple-icon.png (F3-11)
+├── scripts/capture-projects.mjs   fotografa os projetos reais → assets/capturas/ (E18)
+├── scripts/build-images.py        assets/capturas/ → public/capturas/ e content/capturas.json (E17, E18)
 ├── tests/
 │   ├── unit/                      dados: paridade, rotas, evidência, linguagem, publicação
 │   └── e2e/                       navegador real: primeira dobra, sem JS, movimento, teclado, a11y, visual
@@ -91,6 +99,7 @@ Mudanças em relação ao plano v1.0, por A5:
 - Fase 2 (interpretação S6, [`FASE-2.md`](FASE-2.md)): `Container`, `Rule` e o grid viraram utilitários CSS no `globals.css` (`container-editorial`, `<hr>`, `grid-editorial`), não componentes; `Button` se chama `ButtonLink`, porque sempre leva a um endereço.
 - `CaseSection` e `StageLedger` foram retirados: são marcação simples dentro de `CaseStudyView`.
 - Fase 3: `LanguageSwitch` e `SiteFooter` entraram em `layout/`; `Pending` em `primitives/`, para todo conteúdo que Rafa ainda vai fornecer (com `data-pending`). Os projetos ficaram num único `content/projects.ts`, com categoria, resumo, status datado e stack; a divisão em `facts.ts`/`pt.ts`/`en.ts` por projeto entra na Fase 4, com os estudos de caso.
+- Fase 3, correção E18: `CaptureImage` em `primitives/` (`<picture>` com AVIF e WebP, dimensões reservadas, carregamento sob demanda); `CaseStudyView` passou a ser a página do projeto, com galeria de capturas reais, até o estudo de caso completo da Fase 4; `IndexLink` ganhou a seta ← (F3-16).
 - As ilhas de cliente não têm lista fixa: são criadas uma por comportamento aprovado (estado da navegação, seção ativa, revelação na rolagem, copiar e-mail, menu, seletor de idioma), e podem ser agrupadas se compartilharem estado.
 
 ---
@@ -100,8 +109,8 @@ Mudanças em relação ao plano v1.0, por A5:
 | PT (padrão) | EN | Conteúdo |
 |---|---|---|
 | `/` | `/en` | Home |
-| `/projetos/qualyt-trend` | `/en/projects/qualyt-trend` | Estudo de caso 01 |
-| `/projetos/saldozen` | `/en/projects/saldozen` | Estudo de caso 02 |
+| `/projetos/qualyt-trend` | `/en/projects/qualyt-trend` | Projeto 01: página do projeto com galeria de capturas (E18); estudo de caso completo na Fase 4 |
+| `/projetos/saldozen` | `/en/projects/saldozen` | Projeto 02: idem |
 | 404 PT | 404 EN | Página não encontrada no idioma da URL, entregue pelo proxy com status 404 |
 | `/sitemap.xml` · `/robots.txt` | — | SEO |
 | `/specimen` | — | Catálogo do sistema visual com o diagnóstico de viewport (Fase 2). Liberado pelo proxy só em previews da Vercel (`VERCEL_ENV=preview`, variável de sistema da própria Vercel) e no servidor de desenvolvimento; em produção, 404. A variável `ENABLE_SPECIMEN` prevista no plano não foi criada (S5). |
@@ -196,6 +205,7 @@ Todas as páginas são geradas no build. Slugs desconhecidos resultam em 404.
   - Limitação do `next/font/local`: não aceita intervalo de caracteres por arquivo, por isso "latin" e "latin-ext" ficam juntos no mesmo arquivo e são sempre baixados. Medido na home: 5 arquivos, 178,7 KB — 23 KB a menos que a configuração anterior com Google Fonts (6 arquivos, 201,9 KB).
   - Todos os 5 arquivos são pré-carregados hoje. Quais pré-carregar de fato (os da primeira dobra) é decisão de desempenho da Fase 6.
 - **Imagens:** importadas dos arquivos de conteúdo (dimensões conhecidas, sem deslocamento de layout), servidas em AVIF/WebP pelo otimizador de imagens. A prioridade de carregamento considera que a foto é o maior elemento da primeira dobra no desktop, mas não no mobile. Decisão E17: AVIF e WebP gerados no build, em 3 larguras (DESIGN-SPEC §7), sem o otimizador de imagens da Vercel (sem custo de uso).
+- **Capturas dos projetos (E18), como implementado:** `scripts/capture-projects.mjs` fotografa os projetos reais (Qualyt Trend no site público; SaldoZen executado localmente, porque não tem endereço público) e grava os originais em `assets/capturas/`, fora do Git. `scripts/build-images.py` gera os arquivos servidos em `public/capturas/<projeto>/<nome>-<largura>.{avif,webp}` (480, 960 e 1440 px; capturas de celular em 480 e 780, sem ampliar) e `content/capturas.json` com as dimensões. `CaptureImage` monta o `<picture>` com `srcset` e `sizes`, `width`/`height` reais (sem deslocamento de layout) e `loading="lazy"`. Os arquivos gerados são versionados; os scripts só rodam de novo para atualizar as capturas. Cada captura declarada em `content/projects.ts` tem texto alternativo e legenda nos dois idiomas, e a origem (endereço ou commit, com data) aparece na página do projeto.
 
 ---
 

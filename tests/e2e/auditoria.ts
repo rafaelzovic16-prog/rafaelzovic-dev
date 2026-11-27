@@ -86,7 +86,7 @@ export function auditLayout(ignore = "") {
 
 /**
  * Percorre a página com Tab e devolve, para cada foco, o nome, a posição, o contorno visível
- * (no próprio elemento ou, no bloco clicável dos projetos, no ::after) e se está na tela.
+ * e se o elemento está inteiro na tela, com o contorno.
  */
 export async function walkFocus(page: Page, count: number) {
   const visited: {
@@ -101,26 +101,22 @@ export async function walkFocus(page: Page, count: number) {
     visited.push(
       await page.evaluate(() => {
         const element = document.activeElement as HTMLElement;
-        const stretched = element.classList.contains("stretched-link");
-        const box = stretched
-          ? (element.closest("article") ?? element)
-          : element;
-        const rect = box.getBoundingClientRect();
-        const style = getComputedStyle(element, stretched ? "::after" : null);
+        const rect = element.getBoundingClientRect();
+        const style = getComputedStyle(element);
         return {
           name: (element.textContent ?? "").trim().slice(0, 40),
           top: element.getBoundingClientRect().top + window.scrollY,
           left: element.getBoundingClientRect().left,
           outline: `${style.outlineStyle} ${style.outlineWidth}`,
-          // Controles: inteiros na tela. Blocos de projeto (mais altos que a tela): visíveis.
+          // Inclui o contorno de foco: 2 px a 3 px de distância do elemento. No topo do
+          // documento a página não rola mais para cima: basta o elemento inteiro. Imagens
+          // ampliáveis mais altas que a tela contam como visíveis se aparecem na tela.
           visible:
             rect.left >= 0 &&
             rect.right <= window.innerWidth &&
-            (stretched
+            (rect.height + 10 > window.innerHeight
               ? rect.top < window.innerHeight && rect.bottom > 0
-              : // Inclui o contorno de foco: 2 px a 3 px de distância do elemento. No topo
-                // do documento a página não rola mais para cima: basta o elemento inteiro.
-                (rect.top - 5 >= 0 ||
+              : (rect.top - 5 >= 0 ||
                   (window.scrollY === 0 && rect.top >= 0)) &&
                 rect.bottom + 5 <= window.innerHeight),
         };
