@@ -11,6 +11,7 @@ import { sectionHref } from "@/i18n/routes";
  *   da foto (3 de 4 colunas, à direita) e linha "02 Sobre" depois.
  * - Tablet: texto nas colunas 1–5 e foto nas 6–8. Desktop: texto 1–7, foto 9–12, com o topo
  *   na altura de maiúsculas do display, e a faixa "Índice" na base; altura min(100svh, 880px).
+ *   Em telas baixas, os espaços verticais diminuem para a faixa caber (F3-2).
  * No desktop, as linhas da assinatura não quebram: com o recuo, "Mais intenção." passa 1 px
  * das 7 colunas e avança sobre a coluna 8, nunca sobre a foto (medido em PT e EN, 1024–1440).
  * A partir do tablet, todo item tem linha e coluna explícitas: a regra da faixa ocupa a linha 4
@@ -24,7 +25,7 @@ export function Hero({ locale }: { locale: Locale }) {
 
   return (
     <div className="container-editorial">
-      <div className="grid-editorial lg:hero-height pt-6 md:hero-rows md:pt-16 lg:pt-28">
+      <div className="grid-editorial lg:hero-height pt-6 md:hero-rows md:pt-16 lg:hero-space-top">
         <p className="type-meta col-span-4 md:col-span-5 md:col-start-1 md:row-start-1 md:mb-6 lg:col-span-7 lg:col-start-1">
           {t.hero.meta}
         </p>
@@ -49,14 +50,14 @@ export function Hero({ locale }: { locale: Locale }) {
 
         <p
           aria-hidden="true"
-          className="type-label hidden items-center self-end md:col-span-2 md:col-start-1 md:row-start-4 md:mt-16 md:flex md:min-h-16"
+          className="type-label hidden items-center self-end md:col-span-2 md:col-start-1 md:row-start-4 md:mt-16 lg:hero-space-strip md:flex md:min-h-16"
         >
           {t.hero.index}
         </p>
         <HeroIndexLink
           href={sectionHref(locale, "projects")}
           number="01"
-          className="col-span-4 mt-6 md:col-span-3 md:col-start-3 md:row-start-4 md:mt-16 lg:col-span-5 lg:col-start-3"
+          className="col-span-4 mt-6 md:col-span-3 md:col-start-3 md:row-start-4 md:mt-16 lg:hero-space-strip lg:col-span-5 lg:col-start-3"
         >
           <span className="lg:hidden">
             {t.hero.indexProjectsShort} ({projects.length})
@@ -73,7 +74,7 @@ export function Hero({ locale }: { locale: Locale }) {
         <HeroIndexLink
           href={sectionHref(locale, "about")}
           number="02"
-          className="col-span-4 mt-8 md:col-span-3 md:col-start-6 md:row-start-4 md:mt-16 lg:col-span-4 lg:col-start-9"
+          className="col-span-4 mt-8 md:col-span-3 md:col-start-6 md:row-start-4 md:mt-16 lg:hero-space-strip lg:col-span-4 lg:col-start-9"
         >
           {t.sections.about}
         </HeroIndexLink>

@@ -115,6 +115,9 @@ Num diretório temporário fora do repositório, com Node 24.22.1 e npm 11.19.1:
 |---|---|---|---|
 | 2026-11-06 | 8 moderados | 8.72.1, exige `minimatch ^10` | aceito (T4) |
 | 2026-11-13 | 7 moderados | 8.72.2, ainda exige `minimatch ^10` | aceito (T4); um dos alertas foi resolvido na origem |
+| 2026-11-27 | 7 moderados | instalado 8.72.1, ainda exige `minimatch ^10` | aceito (T4); produção continua com 0 vulnerabilidades |
+
+**Atualizações elegíveis em 2026-11-27** (política de 7 dias), para a rodada no início da Fase 4: Next.js e `eslint-config-next` 16.4.6 (só correções); Tailwind e `@tailwindcss/postcss` 4.3.5; Prettier 3.10.1; Vitest 5.1.1; `lucide-react` 1.76.0; `@types/node` 24.19.4. `@playwright/test` 1.65.1 exige avaliar antes: o navegador do ambiente de desenvolvimento corresponde à 1.63. TypeScript 7 (versão maior) não é recomendado agora. Ferramenta fora do projeto acrescentada na Fase 3: `pillow` 12.3.0, junto de fonttools e brotli, para `scripts/build-icons.py`.
 
 ### 7.4 Instalados depois da Fase 1
 

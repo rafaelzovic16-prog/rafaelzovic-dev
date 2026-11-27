@@ -21,7 +21,7 @@
 
 ## 2. Estrutura de pastas
 
-A lista de componentes é indicativa: cada arquivo só é criado quando a fase correspondente precisa dele.
+A lista de componentes é indicativa: cada arquivo só é criado quando a fase correspondente precisa dele. Ainda não existem, e entram nas fases indicadas: `content/site.ts`, `lib/types.ts`, `lib/content.ts` e os arquivos por projeto (Fase 4); `sitemap.ts` e `opengraph-image.tsx` (Fase 5); `assets/photo/` (quando a foto existir).
 
 ```
 rafaelzovic-dev/
@@ -71,8 +71,9 @@ rafaelzovic-dev/
 │   ├── metadata.ts
 │   └── fonts.ts
 ├── assets/fonts/                  fontes WOFF2 versionadas + licenças OFL (T2.1)
-├── assets/photo/                  foto mestre já tratada (D4)
+├── assets/photo/                  foto mestre já tratada (D4) — quando Rafa entregar a foto
 ├── scripts/build-fonts.sh         gera assets/fonts/ a partir de google/fonts
+├── scripts/build-icons.py         gera app/icon.svg, app/favicon.ico e app/apple-icon.png (F3-11)
 ├── tests/
 │   ├── unit/                      dados: paridade, rotas, evidência, linguagem, publicação
 │   └── e2e/                       navegador real: primeira dobra, sem JS, movimento, teclado, a11y, visual
@@ -194,7 +195,7 @@ Todas as páginas são geradas no build. Slugs desconhecidos resultam em 404.
   - Um arquivo WOFF2 estático por peso: Manrope 500/600, Inter 400/500, JetBrains Mono 400, cada um com os caracteres "latin" e "latin-ext" nos intervalos do Google Fonts.
   - Limitação do `next/font/local`: não aceita intervalo de caracteres por arquivo, por isso "latin" e "latin-ext" ficam juntos no mesmo arquivo e são sempre baixados. Medido na home: 5 arquivos, 178,7 KB — 23 KB a menos que a configuração anterior com Google Fonts (6 arquivos, 201,9 KB).
   - Todos os 5 arquivos são pré-carregados hoje. Quais pré-carregar de fato (os da primeira dobra) é decisão de desempenho da Fase 6.
-- **Imagens:** importadas dos arquivos de conteúdo (dimensões conhecidas, sem deslocamento de layout), servidas em AVIF/WebP pelo otimizador de imagens. A prioridade de carregamento considera que a foto é o maior elemento da primeira dobra no desktop, mas não no mobile.
+- **Imagens:** importadas dos arquivos de conteúdo (dimensões conhecidas, sem deslocamento de layout), servidas em AVIF/WebP pelo otimizador de imagens. A prioridade de carregamento considera que a foto é o maior elemento da primeira dobra no desktop, mas não no mobile. Decisão E17: AVIF e WebP gerados no build, em 3 larguras (DESIGN-SPEC §7), sem o otimizador de imagens da Vercel (sem custo de uso).
 
 ---
 

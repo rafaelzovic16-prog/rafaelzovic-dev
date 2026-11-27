@@ -84,26 +84,40 @@ for (const home of homes) {
   }
 }
 
-/* §3.5 Desktop: H1 e faixa "Índice" visíveis na primeira tela. */
+/*
+ * §3.5 Desktop: H1 e faixa "Índice" visíveis na primeira tela, nos dois idiomas. Em telas
+ * baixas, os espaços verticais do hero diminuem (F3-2, opção B); a foto e o grid não mudam.
+ */
 const desktopFolds = [
-  { width: 1440, height: 900, blocked: false },
-  { width: 1920, height: 1080, blocked: false },
-  { width: 1024, height: 768, blocked: false },
-  // F3-2: com a foto 4:5 nas colunas 9–12, a faixa fica abaixo da dobra; aguarda Rafa.
-  { width: 1440, height: 800, blocked: true },
-  { width: 1280, height: 720, blocked: true },
+  { width: 1920, height: 1080 },
+  { width: 1536, height: 864 },
+  { width: 1440, height: 900 },
+  { width: 1440, height: 800 },
+  { width: 1366, height: 768 },
+  { width: 1280, height: 800 },
+  { width: 1280, height: 720 },
+  { width: 1024, height: 768 },
 ];
 
-for (const { width, height, blocked } of desktopFolds) {
-  test(`primeira dobra desktop ${width} × ${height}`, async ({ page }) => {
-    test.fail(blocked, "Divergência F3-2: decisão de Rafa pendente.");
-    await page.setViewportSize({ width, height });
-    await openHome(page, "/");
-    const h1 = await page.locator("h1").boundingBox();
-    const strip = await page.locator('main a[href$="#sobre"]').boundingBox();
-    expect(h1!.y + h1!.height).toBeLessThanOrEqual(height);
-    expect(strip!.y + strip!.height).toBeLessThanOrEqual(height);
-  });
+for (const home of homes) {
+  for (const { width, height } of desktopFolds) {
+    test(`primeira dobra desktop ${home.path} · ${width} × ${height}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height });
+      await openHome(page, home.path);
+      const h1 = await page.locator("h1").boundingBox();
+      const strip = await page
+        .locator(`main a[href$="${home.about}"]`)
+        .boundingBox();
+      expect(h1!.y + h1!.height).toBeLessThanOrEqual(height);
+      expect(strip!.y + strip!.height).toBeLessThanOrEqual(height);
+      // A foto continua 4:5 nas colunas 9–12 e acima da faixa.
+      const photo = await page.locator('main [role="img"]').boundingBox();
+      expect(photo!.height / photo!.width).toBeCloseTo(1.25, 2);
+      expect(photo!.y + photo!.height).toBeLessThanOrEqual(strip!.y);
+    });
+  }
 }
 
 /* A assinatura nunca invade a coluna da foto (F3-1), nos dois idiomas. */
@@ -193,6 +207,130 @@ for (const home of homes) {
     await expect(pending).toHaveCount(18);
     for (const text of await pending.allTextContents()) {
       expect(text).toContain(home.pending);
+    }
+  });
+}
+
+/*
+ * Medida de leitura (§5; VALIDATION §1.1): nenhuma linha de texto corrido passa de 68
+ * caracteres. Conta os caracteres de cada linha renderizada pelo navegador.
+ */
+for (const home of homes) {
+  for (const width of [320, 400, 768, 1024, 1440, 1920]) {
+    test(`linhas com até 68 caracteres ${home.path} · ${width}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await openHome(page, home.path);
+      const longest = await page.evaluate(() => {
+        const blocks = document.querySelectorAll(
+          "main p.type-body, main p.type-body-sm, main p.type-lead, main li",
+        );
+        let max = { length: 0, text: "" };
+        for (const block of blocks) {
+          const walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT);
+          const lines = new Map<number, string>();
+          for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+            const text = node.textContent ?? "";
+            for (let i = 0; i < text.length; i++) {
+              const range = document.createRange();
+              range.setStart(node, i);
+              range.setEnd(node, i + 1);
+              const rect = range.getClientRects()[0];
+              if (!rect) continue;
+              const top = Math.round(rect.top);
+              lines.set(top, (lines.get(top) ?? "") + text[i]);
+            }
+          }
+          for (const line of lines.values()) {
+            const trimmed = line.trim();
+            if (trimmed.length > max.length)
+              max = { length: trimmed.length, text: trimmed };
+          }
+        }
+        return max;
+      });
+      expect(longest.length, longest.text).toBeLessThanOrEqual(68);
+    });
+  }
+}
+
+/*
+ * Alvos de toque no mobile (§5; VALIDATION §1.1; S7): todo controle exibido tem 48 px de
+ * altura ou mais; linhas-índice do hero e links de contato, 56 px ou mais. No bloco do
+ * projeto, o alvo é o bloco inteiro (o link do título cobre o bloco).
+ */
+for (const home of homes) {
+  for (const viewport of matrix.filter(({ width }) => width < 768)) {
+    test(`alvos de toque ${home.path} · ${viewport.width} × ${viewport.height}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(viewport);
+      await openHome(page, home.path);
+      const small = await page.evaluate(() => {
+        const found: string[] = [];
+        for (const element of document.querySelectorAll(
+          "a[href], button, summary",
+        )) {
+          const target = element.classList.contains("stretched-link")
+            ? (element.closest("article") ?? element)
+            : element;
+          const rect = target.getBoundingClientRect();
+          // Ocultos (menu fechado) e visualmente ocultos ("Pular para o conteúdo") não contam.
+          if (rect.width <= 1 || rect.height <= 1) continue;
+          const isRow =
+            element.matches('main a[href*="#"]') ||
+            element.closest(
+              '[aria-labelledby$="contato-titulo"], [aria-labelledby$="contact-titulo"]',
+            ) !== null;
+          const minimum = isRow ? 56 : 48;
+          if (rect.height < minimum)
+            found.push(
+              `${(element.textContent ?? "").trim().slice(0, 30)}: ${Math.round(rect.height)} px (mín. ${minimum})`,
+            );
+        }
+        return found;
+      });
+      expect(small).toEqual([]);
+    });
+  }
+}
+
+/* Sem JavaScript, a home mostra o conteúdo completo (Briefing §12; VALIDATION §1.1). */
+for (const home of homes) {
+  test(`conteúdo completo sem JavaScript ${home.path}`, async ({ browser }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    const page = await context.newPage();
+    await page.goto(home.path);
+    await expect(page.locator("h1")).toHaveCount(1);
+    await expect(page.locator("main section h2")).toHaveCount(4);
+    await expect(page.locator("main article h3")).toHaveCount(2);
+    await expect(page.locator("[data-pending]")).toHaveCount(18);
+    await expect(page.locator("footer nav a")).toHaveCount(4);
+    await expect(
+      page.locator('a[href="https://github.com/rafaelzovic16-prog"]'),
+    ).toBeVisible();
+    await context.close();
+  });
+}
+
+/* Ícones (Briefing §12; E17): favicon .ico e SVG e ícone do iOS, em PT e EN. */
+for (const home of homes) {
+  test(`ícones do site ${home.path}`, async ({ page, request }) => {
+    await page.goto(home.path);
+    const icons = await page
+      .locator('link[rel="icon"], link[rel="apple-touch-icon"]')
+      .evaluateAll((links) =>
+        links.map((link) => (link as HTMLLinkElement).getAttribute("href")!),
+      );
+    expect(icons.map((href) => href.split("?")[0])).toEqual([
+      "/favicon.ico",
+      "/icon.svg",
+      "/apple-icon.png",
+    ]);
+    for (const href of icons) {
+      const response = await request.get(href);
+      expect(response.status()).toBe(200);
     }
   });
 }

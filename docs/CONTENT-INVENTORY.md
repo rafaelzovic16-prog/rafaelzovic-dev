@@ -35,7 +35,7 @@ Atualizado em 2026-11-06. Revisado em 2026-11-14 (Fase 3): o que a home já usa 
 
 | Item | Situação | Observações |
 |---|---|---|
-| Fonte | Repositório **privado** `rafaelzovic16-prog/qualyt-trend` | Leitura apenas com autorização, na Fase 4. Sem link público (C1). |
+| Fonte | Repositório **privado** `rafaelzovic16-prog/qualyt-trend` | Leitura apenas com autorização, na Fase 4. Sem link público (C1). **Sem informações sensíveis** (E17): o trabalho de auditoria e contenção aparece pela natureza e pelo processo, sem detalhes exploráveis, e só com problemas já corrigidos. |
 | Fatos conhecidos | Só os informados, **não verificados** | Briefing: e-commerce com Next.js e Supabase, catálogo real, estrutura de dados e experiência de compra. Registro de Rafa (commit `b869a2c`): em desenvolvimento; comércio digital/catálogo de produtos mineiros e mercearia. |
 | Ano, estágio atual, funcionalidades e status | Pendente | Verificados no repositório ou informados por Rafa. |
 | Contexto, decisões técnicas, desafios, processo | Pendente | Base do estudo de caso. |
@@ -71,10 +71,13 @@ Registrado por Rafa (commit `b869a2c`): commit/PR identificável; arquivo/docume
 - [ ] Links de demonstração/repositórios, conforme visibilidade.
 - [ ] Domínio e configuração externa autorizados.
 - [ ] Revisão final PT/EN.
+- [ ] Nome público nos dados estruturados e no Open Graph ("Rafa" ou nome completo), decisão de Rafa (Fase 5).
+- [ ] E-mail: endereço existente ou no domínio (este exige serviço de e-mail), decisão de Rafa.
+- [x] Favicon e ícones (Fase 3, F3-11).
 
 ## 6. Publicação
 
 | Item | Situação | Observações |
 |---|---|---|
 | Domínio `rafaelzovic.dev` | Não verificado | Consulta de disponibilidade e preço na Fase 7. **Compra só com autorização de Rafa (G2).** |
-| Projeto na Vercel | Não criado | Fase 1, com autorização específica (P7). |
+| Projeto na Vercel | **Criado em 2026-11-06** (E6) | Previews protegidos; publicação automática da `main` desligada até a Fase 7 (T6); nenhuma publicação de produção. |

@@ -4,7 +4,7 @@
 
 Repositório do portfólio pessoal de Rafa, publicado futuramente em `rafaelzovic.dev`.
 
-> **Status atual:** Fase 0 aprovada em 2026-11-06. Fase 1 (fundação) concluída, com merge na `main` em 2026-11-14. Fase 2 (sistema visual: tokens, tipografia, grid, primitivos e a página interna `/specimen`) **aprovada em 2026-11-14**. Fase 3 (home) implementada e em validação: aguarda duas decisões de composição (F3-1, F3-2) e a avaliação de Rafa. Cada fase depende de aprovação explícita; veja o [roadmap](docs/ROADMAP.md).
+> **Status atual:** Fase 0 aprovada em 2026-11-06. Fase 1 (fundação) concluída, com merge na `main` em 2026-11-14. Fase 2 (sistema visual: tokens, tipografia, grid, primitivos e a página interna `/specimen`) **aprovada em 2026-11-14**. Fase 3 (home) implementada, com as decisões de composição resolvidas (E17); aguarda a avaliação de Rafa e o merge da PR #3. Cada fase depende de aprovação explícita; veja o [roadmap](docs/ROADMAP.md).
 
 ## Documentação
 
@@ -48,7 +48,7 @@ npm run dev       # http://localhost:3000
 | `npm run typecheck` | Gera os tipos de rotas e roda `tsc --noEmit` |
 | `npm test` | Testes unitários (Vitest) |
 | `npm run build` | Build de produção |
-| `npm run test:e2e` | Testes E2E no Chromium, contra o build de produção (rode `npm run build` antes; na primeira vez, `npx playwright install chromium`) |
+| `npm run test:e2e` | Testes E2E no Chromium, contra o build de produção (rode `npm run build` antes; na primeira vez, `npx playwright install chromium`). No CI, também os testes de primeira dobra em WebKit |
 | `npm run check` | Lint, formatação, tipos, testes unitários e build, em sequência |
 
 ### Página interna `/specimen`
@@ -62,6 +62,10 @@ Para gerar as capturas da home na matriz de validação (depois de `npm run buil
 ```bash
 CAPTURAS_DIR=/caminho/da/pasta npx playwright test capturas --project=chromium-desktop
 ```
+
+### Ícones
+
+`app/icon.svg`, `app/favicon.ico` e `app/apple-icon.png` são gerados da fonte versionada por `python3 scripts/build-icons.py` (requisitos no cabeçalho do script). Só precisam ser gerados de novo se o desenho mudar.
 
 ### Fontes
 

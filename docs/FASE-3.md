@@ -1,6 +1,6 @@
 # Fase 3 — Página principal
 
-> **Status:** implementada e verificada automaticamente; **aguarda duas decisões de composição (F3-1 e F3-2) e a avaliação de Rafa**. Autorizada em 2026-11-14 (E16), depois dos merges das PRs #1 e #2.
+> **Status:** implementada e verificada; decisões F3-1 a F3-10 resolvidas por Rafa em 2026-11-27 (E17), com F3-2 implementada; favicon e testes complementares entregues. **Aguarda a avaliação de Rafa e o merge da PR #3.** Autorizada em 2026-11-14 (E16).
 > **Branch:** `fase-3/home`, a partir da `main` em `c52cdc4`.
 
 ## Objetivo
@@ -38,9 +38,9 @@ Bone: hero, Projetos e Sobre. Charcoal: Competências, Contato e rodapé, num ú
 
 Cada pendência mostra o nome do item e "— pendente" (EN: "— pending") e leva o atributo `data-pending`, para o `check:release` da Fase 7 bloquear a publicação: fotografia; capturas dos dois projetos; abertura e texto do Sobre; as três afirmações de "Como trabalho"; frase e evidência das seis áreas; lista "Em estudo"; LinkedIn; e-mail; decisão sobre o WhatsApp. São 18 marcadores por idioma (contados no navegador), nenhum com texto provisório que pareça real.
 
-## Decisões que dependem de Rafa
+## Decisões de composição (resolvidas em 2026-11-27, E17)
 
-Divergências entre a especificação e a medição real, registradas antes de qualquer mudança de composição (A6). A implementação atual é provisória e está indicada em cada uma.
+Divergências entre a especificação e a medição real, registradas antes de qualquer mudança de composição (A6). **F3-1: opção A. F3-2: opção B** (implementação na seção seguinte).
 
 ### F3-1 — Recuo da segunda linha da assinatura
 
@@ -62,7 +62,21 @@ Com a foto 4:5 nas colunas 9–12 (397 × 496 px em 1440; 351 × 439 px em 1280)
 
 **Implementado:** a especificação como aprovada. Os dois casos aparecem na suíte como **falhas esperadas** (`test.fail`), para não sumirem.
 
-**Opções:** (a) foto em 3 colunas no desktop (10–12): a faixa cabe nas duas larguras; a proporção texto : foto vira ≈ 7 : 3; (b) manter a foto e reduzir os espaços verticais do hero em telas baixas (↕112 acima do meta e ↕64 acima da faixa); (c) aceitar a faixa abaixo da dobra nessas duas larguras e ajustar o critério.
+**Opções apresentadas:** (a) foto em 3 colunas no desktop; (b) manter a foto e reduzir os espaços verticais do hero em telas baixas; (c) aceitar a faixa abaixo da dobra. **Escolhida: (b).**
+
+### F3-2 implementada (2026-11-27)
+
+No desktop, os espaços verticais do hero acompanham a altura da tela (utilitários `hero-space-top` e `hero-space-strip` em `app/globals.css`): ↕112 acima do meta e ↕64 acima da faixa a partir de 900 px de altura (valores da especificação); 48 e 32 até 800 px; interpolação linear entre as duas alturas. Foto (4:5, colunas 9–12), alinhamento à altura de maiúsculas e grid não mudaram.
+
+| Tela (desktop) | Base da faixa "Índice" | Resultado |
+|---|---|---|
+| 1920 × 1080 · 1440 × 900 | 880 px | visível, espaços da especificação |
+| 1536 × 864 | 864 px | visível |
+| 1440 × 800 · 1280 × 800 | 800 px | visível (antes: 837 px a 1440 × 800) |
+| 1366 × 768 · 1024 × 768 | 768 px | visível |
+| 1280 × 720 | 720 px | visível (antes: 803 px) |
+
+Medido em PT e EN; os testes de primeira dobra desktop deixaram de ser falhas esperadas.
 
 ## Interpretações técnicas (sem mudança de identidade)
 
@@ -75,6 +89,7 @@ Com a foto 4:5 nas colunas 9–12 (397 × 496 px em 1440; 351 × 439 px em 1280)
 | F3-7 | A legenda "Rafa · 2026" da foto só entra com a foto real. | O ano da foto não é conhecido (C2). |
 | F3-8 | No tablet, a faixa usa "Projetos (2)"; "Projetos selecionados (2)" a partir de 1024 px. | O texto longo quebrava em duas linhas nas 3 colunas do tablet. |
 | F3-9 | Ao navegar pelo teclado, o elemento focado para a 16 px da borda da tela (`scroll-margin`). | Sem isso, o contorno de foco (2 px + 3 px de afastamento) ficava cortado na borda, achado pelos testes de teclado. |
+| F3-11 | Favicon e ícones (E17): monograma "R" em Manrope 600, Bone sobre Graphite, sem cantos arredondados. `app/icon.svg`, `app/favicon.ico` (16/32/48 px) e `app/apple-icon.png` (180 px), gerados da fonte versionada por `scripts/build-icons.py` (fonttools, brotli e pillow fora do projeto, como as fontes). | Briefing §12 exige favicon; a especificação não definia. Um monograma é legível a 16 px; as cores e a forma seguem as primitivas e o raio 0. |
 | F3-10 | O resumo do SaldoZen é o texto do briefing ("com foco em estruturação de dados, segurança e experiência de uso"), ao lado do status "Em desenvolvimento". | Descreve o foco do projeto, não funcionalidades prontas; a redação final é revisada contra o estágio real na Fase 4. |
 
 ## Verificação automatizada
@@ -83,14 +98,19 @@ Ambiente de desenvolvimento, Node 24, build de produção:
 
 | Verificação | Resultado |
 |---|---|
-| `npm run check` | Verde; 52 testes unitários (7 novos em `tests/unit/conteudo.test.ts`) |
-| Testes E2E (Chromium) | 314 aprovados, incluindo 2 falhas esperadas (F3-2); 33 capturas puladas |
-| WebKit (iPhone e desktop) | Só no CI (não instalado aqui): 19 testes de primeira dobra |
+| `npm run check` | Verde; 95 testes unitários (7 em `tests/unit/conteudo.test.ts` e 43 em `tests/unit/linguagem.test.ts`, novos nesta fase) |
+| Testes E2E (Chromium) | 353 aprovados, 0 falhas, nenhuma falha esperada (rodada de 2026-11-27); 33 capturas puladas |
+| WebKit (iPhone e desktop) | Só no CI (não instalado aqui): testes de primeira dobra |
 
 `tests/e2e/home.spec.ts`, em PT e EN:
 
 - **Primeira dobra mobile (A2):** H1 e linha "01 Projetos" inteiras na área efetiva, com Manrope e Inter carregadas, no Galaxy A15 medido e nos viewports de iPhone da VALIDATION §3.3; a linha vem antes da foto (M1). Medido: 496 px a 400 × 766 e 503 px a 375 × 548 (estimativa da especificação: 503).
-- **Primeira dobra desktop (§3.5):** H1 e faixa visíveis em 1440 × 900, 1920 × 1080 e 1024 × 768; 1440 × 800 e 1280 × 720 dependem de F3-2.
+- **Primeira dobra desktop (§3.5):** H1 e faixa visíveis em 8 tamanhos, de 1024 × 768 a 1920 × 1080, em PT e EN; a foto continua 4:5 e acima da faixa (F3-2).
+- **Medida de leitura (§5):** nenhuma linha de texto corrido passa de 68 caracteres, contados linha a linha no navegador, em 6 larguras × 2 idiomas.
+- **Alvos de toque reais (S7):** todo controle exibido no mobile tem 48 px ou mais; linhas-índice do hero e links de contato, 56 px ou mais; no bloco do projeto, o alvo é o bloco inteiro. Antes, o teste só olhava controles que já tinham a classe de altura (cobertura fraca, corrigida).
+- **Conteúdo completo sem JavaScript:** as 4 seções, os 2 projetos, as 18 pendências, o rodapé e o GitHub, em PT e EN.
+- **Ícones:** `favicon.ico`, `icon.svg` e `apple-icon.png` nas páginas PT e EN, todos respondendo 200.
+- **Linguagem (`tests/unit/linguagem.test.ts`):** 41 termos de senioridade e de exagero recusados em todos os textos do site, PT e EN, sem diferenciar maiúsculas e acentos; "Software Engineer" permitido (é o objetivo declarado).
 - **Assinatura × foto:** sem sobreposição em 768, 837, 1024, 1280, 1440 e 1920 px.
 - **Layout em toda a matriz** (13 viewports × 2 idiomas): sem rolagem horizontal, nenhum elemento fora da tela, nada vazando da própria caixa, controles sem sobreposição e com 48 px.
 - **Estrutura e conteúdo:** um H1; seções 01–04 na ordem; Competências, Contato e rodapé no bloco Charcoal; projetos na ordem D5 com status datado; só o link do GitHub; nenhum link de LinkedIn, e-mail, telefone ou WhatsApp; as 18 pendências marcadas, todas com "pendente"/"pending".
@@ -106,7 +126,7 @@ Também: `tests/e2e/auditoria.ts` (auditoria de layout e percurso de teclado com
 
 ## Pendências e riscos
 
-- **F3-1 e F3-2**: decisões de composição de Rafa.
+- Avaliação de Rafa e merge da PR #3.
 - Conteúdo pessoal pendente (lista acima): não bloqueia o desenvolvimento, bloqueia a publicação.
 - Tradução EN dos resumos e categorias: revisão na Fase 5.
 - WebKit roda só no CI; a primeira execução valida os perfis de iPhone.
@@ -117,5 +137,5 @@ Também: `tests/e2e/auditoria.ts` (auditoria de layout e percurso de teclado com
 | Data | Item | Decisão de Rafa |
 |---|---|---|
 | 2026-11-14 | Início da Fase 3 (E16) | Autorizado depois dos merges das PRs #1 e #2 |
-| — | F3-1, F3-2 | Pendente |
-| — | Home (avaliação visual) | Pendente |
+| 2026-11-27 | F3-1 a F3-10 (E17) | F3-1 opção A; F3-2 opção B (implementada); F3-3 a F3-10 como documentadas; favicon (F3-11) e automação das validações (F3-12) |
+| — | Home (avaliação) e merge da PR #3 | Pendente |

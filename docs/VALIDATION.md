@@ -17,17 +17,17 @@ O que os testes conseguem afirmar com segurança: regras objetivas, mensuráveis
 | Build de produção | Next.js | 1 |
 | Rotas, `lang` por idioma, 404 por idioma, redirecionamentos | Playwright | 1 |
 | Paridade PT/EN (chaves e textos não vazios) | Vitest | 1 |
-| Cores só via tokens; nenhum valor arbitrário de espaçamento fora da lista de exceções | Script no CI | 2 |
+| Cores só via tokens; nenhum valor arbitrário fora da lista de exceções | Vitest (`tests/unit/sistema-visual.test.ts`, no `npm run check` e no CI) | 2 |
 | Tamanhos tipográficos calculados iguais aos tokens em cada breakpoint (±1px nas larguras intermediárias) | Playwright | 2 |
 | Primeira dobra (seção 3) | Playwright (WebKit e Chromium) | 3 |
-| Conteúdo completo sem JavaScript; menu funcional sem JavaScript | Playwright com JavaScript desligado | 3 |
+| Conteúdo completo sem JavaScript; menu funcional sem JavaScript | Playwright com JavaScript desligado | 3 (implementado: `tests/e2e/home.spec.ts`) |
 | Navegação por teclado, link "pular para o conteúdo", foco visível | Playwright | 3 |
-| Alvos de toque ≥ 48px no mobile | Playwright (medição das caixas) | 3 |
+| Alvos de toque ≥ 48px no mobile (56 px nas linhas-índice e links de contato) | Playwright (medição das caixas de todos os controles exibidos) | 3 (implementado) |
 | Nenhuma rolagem horizontal a partir de 320px | Playwright | 3 |
-| Linhas de texto com no máximo 68 caracteres | Playwright | 3 |
+| Linhas de texto com no máximo 68 caracteres | Playwright (contagem por linha renderizada) | 3 (implementado) |
 | Acessibilidade: zero violação séria ou crítica | axe (`@axe-core/playwright`) | 3 (já usado no `/specimen` desde a Fase 2, E15, com zero violação de qualquer nível) |
 | Evidência: funcionalidade concluída tem evidência; status tem data; tecnologia usada tem projeto e consta na stack dele | Vitest | 4 |
-| Linguagem: termos de senioridade ou exagero recusados em PT e EN | Vitest | 3 |
+| Linguagem: termos de senioridade ou exagero recusados em PT e EN | Vitest (`tests/unit/linguagem.test.ts`) | 3 (implementado) |
 | Nenhum link para repositório privado (C1) | Vitest | 4 |
 | Troca de idioma preserva página e seção | Playwright | 5 |
 | `canonical`, `hreflang` e Open Graph corretos por página | Playwright | 5 |
@@ -136,7 +136,7 @@ Os perfis de iPhone do Playwright já descontam as barras do Safari na maioria d
 
 ### 3.4 Confirmação humana
 
-O teste automatizado aproxima o navegador real; não o substitui. A confirmação final é Rafa abrir o preview **no próprio Galaxy A15** e enviar uma captura da primeira dobra. Como Rafa não usa iPhone, os perfis de iPhone ficam cobertos apenas pelos testes em WebKit no CI.
+~~O teste automatizado aproxima o navegador real; não o substitui. A confirmação final é Rafa abrir o preview **no próprio Galaxy A15** e enviar uma captura da primeira dobra.~~ **Substituída (E15, E17, F3-12):** a primeira dobra é confirmada pelos testes automatizados nos perfis medidos no aparelho (E11) e nos perfis de iPhone em WebKit no CI. Nenhuma coleta manual é pedida.
 
 ### 3.5 Desktop
 
@@ -146,7 +146,7 @@ O teste automatizado aproxima o navegador real; não o substitui. A confirmaçã
 
 ## 4. Matriz de capturas
 
-Todas as páginas, nos dois idiomas:
+Todas as páginas, nos dois idiomas, à medida que cada fase as entrega (Fase 2: `/specimen`; Fase 3: home PT em toda a matriz e EN em 400 e 1440; estudos de caso e 404 a partir da Fase 4). Desempenho (§1.2) é medido no build de produção local (E17).
 
 | Dimensão | Motor | O que verifica |
 |---|---|---|
@@ -181,5 +181,5 @@ Todas as páginas, nos dois idiomas:
 
 - Avaliação visual de cada fase.
 - ~~Medição da área útil do Galaxy A15~~ (feita em 2026-11-07, E11; confirmada no `/specimen` em 2026-11-13, E15, com os mesmos valores, portanto com a mesma configuração de zoom). Na Fase 3, a primeira dobra é verificada pelos perfis medidos; nenhuma nova coleta manual é necessária (E15).
-- Teste com leitor de tela (TalkBack no Galaxy A15, ou NVDA no computador) na Fase 6, que não pode ser executado no ambiente de desenvolvimento.
+- ~~Teste com leitor de tela na Fase 6~~ (F3-12): substituído por verificação automatizada da árvore de acessibilidade; um teste manual (TalkBack ou NVDA) fica opcional, a critério de Rafa.
 - Revisão de cada afirmação de conteúdo sobre os projetos (Fase 4) e dos textos em inglês (Fase 5).

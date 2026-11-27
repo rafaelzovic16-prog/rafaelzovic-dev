@@ -354,6 +354,20 @@
   min-height: calc(min(100svh, 880px) - 72px);
 }
 
+/*
+ * §9.2 Espaços verticais do hero no desktop (F3-2, opção B, E17): diminuem em telas baixas
+ * para a faixa "Índice" caber na primeira tela, sem mudar a foto nem o grid. A partir de
+ * 900 px de altura: ↕112 acima do meta e ↕64 acima da faixa (especificação). Até 800 px:
+ * 48 e 32. Entre as duas alturas, interpolação linear.
+ */
+@utility hero-space-top {
+  padding-top: clamp(48px, calc(48px + 64 * ((100svh - 800px) / 100)), 112px);
+}
+
+@utility hero-space-strip {
+  margin-top: clamp(32px, calc(32px + 32 * ((100svh - 800px) / 100)), 64px);
+}
+
 /* §9.2 Linhas do hero a partir do tablet: meta, display, H1 e a faixa "Índice", que vai para a base. */
 @utility hero-rows {
   grid-template-rows: auto auto auto 1fr;
