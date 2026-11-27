@@ -4,7 +4,7 @@
 
 Repositório do portfólio pessoal de Rafa, publicado futuramente em `rafaelzovic.dev`.
 
-> **Status atual:** Fase 0 aprovada em 2026-11-06. Fase 1 (fundação) concluída, com merge na `main` em 2026-11-14. Fase 2 (sistema visual: tokens, tipografia, grid, primitivos e a página interna `/specimen`) **aprovada em 2026-11-14**. Fase 3 (home) autorizada; a home ainda não tem a composição final. Cada fase depende de aprovação explícita; veja o [roadmap](docs/ROADMAP.md).
+> **Status atual:** Fase 0 aprovada em 2026-11-06. Fase 1 (fundação) concluída, com merge na `main` em 2026-11-14. Fase 2 (sistema visual: tokens, tipografia, grid, primitivos e a página interna `/specimen`) **aprovada em 2026-11-14**. Fase 3 (home) implementada, com as decisões de composição resolvidas (E17); aguarda a avaliação de Rafa e o merge da PR #3. Cada fase depende de aprovação explícita; veja o [roadmap](docs/ROADMAP.md).
 
 ## Documentação
 
@@ -18,7 +18,7 @@ Repositório do portfólio pessoal de Rafa, publicado futuramente em `rafaelzovi
 | [Validação](docs/VALIDATION.md) | Testes automatizados × avaliação visual humana |
 | [Inventário de conteúdo](docs/CONTENT-INVENTORY.md) | O que falta e o que já foi verificado |
 | [Roadmap](docs/ROADMAP.md) | Fases e critérios de conclusão |
-| [Fase 0](docs/FASE-0.md) · [Fase 1](docs/FASE-1.md) · [Fase 2](docs/FASE-2.md) | Registro de cada fase |
+| [Fase 0](docs/FASE-0.md) · [Fase 1](docs/FASE-1.md) · [Fase 2](docs/FASE-2.md) · [Fase 3](docs/FASE-3.md) | Registro de cada fase |
 
 ## Princípios
 
@@ -48,16 +48,36 @@ npm run dev       # http://localhost:3000
 | `npm run typecheck` | Gera os tipos de rotas e roda `tsc --noEmit` |
 | `npm test` | Testes unitários (Vitest) |
 | `npm run build` | Build de produção |
-| `npm run test:e2e` | Testes E2E no Chromium, contra o build de produção (rode `npm run build` antes; na primeira vez, `npx playwright install chromium`) |
+| `npm run test:e2e` | Testes E2E no Chromium, contra o build de produção (rode `npm run build` antes; na primeira vez, `npx playwright install chromium`). No CI, também os testes de primeira dobra em WebKit |
 | `npm run check` | Lint, formatação, tipos, testes unitários e build, em sequência |
 
 ### Página interna `/specimen`
 
-Catálogo do sistema visual e diagnóstico de viewport. Existe só no servidor de desenvolvimento (`npm run dev`) e nos previews da Vercel; em produção, responde 404. Para gerar as capturas da matriz de validação (depois de `npm run build`):
+Catálogo do sistema visual e diagnóstico de viewport. Existe só no servidor de desenvolvimento (`npm run dev`) e nos previews da Vercel; em produção, responde 404.
+
+### Capturas
+
+Para gerar as capturas da home na matriz de validação e das páginas dos projetos (depois de `npm run build`):
 
 ```bash
 CAPTURAS_DIR=/caminho/da/pasta npx playwright test capturas --project=chromium-desktop
 ```
+
+### Capturas dos projetos
+
+As imagens dos projetos são capturas reais (decisão E18), versionadas em `public/capturas/`. Para atualizá-las:
+
+```bash
+# SaldoZen não tem endereço público: rode-o localmente e informe o endereço.
+SALDOZEN_URL=http://localhost:3200 node scripts/capture-projects.mjs   # originais em assets/capturas/ (fora do Git)
+python3 scripts/build-images.py                                        # AVIF/WebP em public/capturas/ e content/capturas.json
+```
+
+Depois, conferir cada imagem e atualizar a data e a origem em `content/projects.ts`.
+
+### Ícones
+
+`app/icon.svg`, `app/favicon.ico` e `app/apple-icon.png` são gerados da fonte versionada por `python3 scripts/build-icons.py` (requisitos no cabeçalho do script). Só precisam ser gerados de novo se o desenho mudar.
 
 ### Fontes
 
